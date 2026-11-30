@@ -14,8 +14,8 @@ const avatarSchema = z
   .object({
     body: z.enum(AVATAR_BODIES, { error: 'Personaje no válido.' }),
     color: hex,
-    eyes: z.number().int().min(0).max(5),
-    mouth: z.number().int().min(0).max(5),
+    eyes: z.number().int().min(0).max(7),
+    mouth: z.number().int().min(0).max(7),
     acc: z.enum(AVATAR_ACCESSORIES, { error: 'Accesorio no válido.' }),
     bg: hex,
   })

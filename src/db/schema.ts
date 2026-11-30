@@ -1,8 +1,8 @@
 import { relations } from 'drizzle-orm'
 import { boolean, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core'
 
-export const AVATAR_BODIES = ['blob', 'bear', 'cat', 'bunny', 'penguin', 'monster'] as const
-export const AVATAR_ACCESSORIES = ['none', 'santa', 'reindeer', 'elf', 'crown', 'scarf', 'glasses', 'headphones'] as const
+export const AVATAR_BODIES = ['blob', 'bear', 'cat', 'bunny', 'penguin', 'monster', 'panda', 'fox', 'dog', 'owl', 'snowman', 'robot'] as const
+export const AVATAR_ACCESSORIES = ['none', 'santa', 'reindeer', 'elf', 'crown', 'scarf', 'glasses', 'headphones', 'beanie', 'bow', 'halo', 'sunglasses', 'mustache', 'earmuffs'] as const
 /** Avatar estilo juego: cuerpo, color, ojos, boca, accesorio y fondo. */
 export type Avatar = {
   body: (typeof AVATAR_BODIES)[number]
