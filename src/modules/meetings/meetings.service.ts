@@ -22,7 +22,7 @@ export async function getMeeting(year: number, day: number) {
   return meeting
 }
 
-export async function updateMeeting(year: number, day: number, changes: { time?: string; place?: string; host?: string; notes?: string }) {
+export async function updateMeeting(year: number, day: number, changes: { time?: string; place?: string; host?: string; notes?: string; address?: string }) {
   await getMeeting(year, day)
   const [updated] = await db
     .update(meetings)

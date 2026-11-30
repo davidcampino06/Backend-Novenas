@@ -26,3 +26,7 @@ export async function listDay(req: Request, res: Response) {
 export async function summary(_req: Request, res: Response) {
   res.json({ summary: await attendanceService.summary(currentNovenaYear()) })
 }
+
+export async function medals(_req: Request, res: Response) {
+  res.json({ nights: await attendanceService.nightsByUser(currentNovenaYear()) })
+}

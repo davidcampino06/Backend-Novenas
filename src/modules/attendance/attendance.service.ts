@@ -1,6 +1,7 @@
-import { and, count, eq } from 'drizzle-orm'
+import { and, count, eq, lte } from 'drizzle-orm'
 import { db } from '../../db/index.js'
 import { type AttendanceStatus, attendances, meetings, users } from '../../db/schema.js'
+import { todayInNovenaTimezone } from '../../utils/novena-dates.js'
 import { ensureMeetings, getMeeting } from '../meetings/meetings.service.js'
 
 export async function getMyStatus(year: number, day: number, userId: string): Promise<AttendanceStatus> {
@@ -41,4 +42,15 @@ export async function summary(year: number) {
     const of = (status: AttendanceStatus) => rows.find((row) => row.day === day && row.status === status)?.total ?? 0
     return { day, attending: of('attending'), notAttending: of('not_attending') }
   })
+}
+
+/** Noches a las que cada integrante confirmó asistencia y que ya pasaron (o son hoy). Sirve para las medallas. */
+export async function nightsByUser(year: number) {
+  const rows = await db
+    .select({ userId: attendances.userId, nights: count() })
+    .from(attendances)
+    .innerJoin(meetings, eq(attendances.meetingId, meetings.id))
+    .where(and(eq(meetings.year, year), eq(attendances.status, 'attending'), lte(meetings.date, todayInNovenaTimezone())))
+    .groupBy(attendances.userId)
+  return rows
 }

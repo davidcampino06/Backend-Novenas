@@ -10,6 +10,7 @@ import { authRouter } from './modules/auth/auth.routes.js'
 import { bingosRouter } from './modules/bingos/bingos.routes.js'
 import { feesRouter } from './modules/fees/fees.routes.js'
 import { meetingsRouter } from './modules/meetings/meetings.routes.js'
+import { pushRouter, remindersRouter } from './modules/push/push.routes.js'
 import { usersRouter } from './modules/users/users.routes.js'
 
 export function createApp() {
@@ -40,6 +41,8 @@ export function createApp() {
   app.use('/api/attendance', attendanceRouter)
   app.use('/api/fees', feesRouter)
   app.use('/api/bingos', bingosRouter)
+  app.use('/api/push', pushRouter)
+  app.use('/api/reminders', remindersRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

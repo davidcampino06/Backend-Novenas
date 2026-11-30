@@ -11,6 +11,7 @@ const updateMeetingSchema = z.object({
   place: z.string().trim().min(1, 'El lugar no puede quedar vacío.').max(120, 'El lugar es muy largo.').optional(),
   host: z.string().trim().min(1, 'El responsable no puede quedar vacío.').max(120, 'El responsable es muy largo.').optional(),
   notes: z.string().trim().max(500, 'Las indicaciones son muy largas.').optional(),
+  address: z.string().trim().max(200, 'La dirección es muy larga.').optional(),
 })
 
 export async function list(_req: Request, res: Response) {

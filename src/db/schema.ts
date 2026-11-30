@@ -1,8 +1,17 @@
 import { relations } from 'drizzle-orm'
 import { boolean, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core'
 
-export const AVATAR_STYLES = ['adventurer', 'avataaars', 'lorelei', 'fun-emoji', 'notionists', 'big-smile'] as const
-export type Avatar = { style: (typeof AVATAR_STYLES)[number]; seed: string; bg: string; hat: boolean }
+export const AVATAR_BODIES = ['blob', 'bear', 'cat', 'bunny', 'penguin', 'monster'] as const
+export const AVATAR_ACCESSORIES = ['none', 'santa', 'reindeer', 'elf', 'crown', 'scarf', 'glasses', 'headphones'] as const
+/** Avatar estilo juego: cuerpo, color, ojos, boca, accesorio y fondo. */
+export type Avatar = {
+  body: (typeof AVATAR_BODIES)[number]
+  color: string
+  eyes: number
+  mouth: number
+  acc: (typeof AVATAR_ACCESSORIES)[number]
+  bg: string
+}
 
 export const roleEnum = pgEnum('role', ['admin', 'participant'])
 export const attendanceStatusEnum = pgEnum('attendance_status', ['attending', 'not_attending', 'pending'])
@@ -36,6 +45,8 @@ export const meetings = pgTable(
     place: varchar('place', { length: 120 }).notNull().default('Por definir'),
     host: varchar('host', { length: 120 }).notNull().default('Por asignar'),
     notes: varchar('notes', { length: 500 }).notNull().default(''),
+    /** Dirección para abrir en Google Maps. */
+    address: varchar('address', { length: 200 }).notNull().default(''),
     ...timestamps,
   },
   (table) => [uniqueIndex('meetings_year_day_unique').on(table.year, table.day)],
@@ -91,6 +102,16 @@ export const bingos = pgTable(
   },
   (table) => [index('bingos_year_idx').on(table.year)],
 )
+
+/** Suscripciones a notificaciones push (una por dispositivo). */
+export const pushSubscriptions = pgTable('push_subscriptions', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  endpoint: varchar('endpoint', { length: 600 }).notNull().unique(),
+  p256dh: varchar('p256dh', { length: 200 }).notNull(),
+  auth: varchar('auth', { length: 100 }).notNull(),
+  ...timestamps,
+})
 
 export const usersRelations = relations(users, ({ many }) => ({
   attendances: many(attendances),

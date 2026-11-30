@@ -1,0 +1,25 @@
+# Envía el recordatorio diario de la novena (notificaciones push) a toda la familia.
+# Se ejecuta del 15 al 24 de diciembre a las 5:00 p. m. hora de Colombia (22:00 UTC).
+# Necesita dos secretos en GitHub → Settings → Secrets and variables → Actions:
+#   API_URL           por ejemplo https://backend-novenas.onrender.com
+#   REMINDER_SECRET   el mismo valor que la variable REMINDER_SECRET de Render
+name: Recordatorios de la novena
+
+on:
+  schedule:
+    - cron: '0 22 15-24 12 *'
+  workflow_dispatch: # permite lanzarlo a mano desde la pestaña Actions
+
+jobs:
+  recordar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Despertar el servidor (plan gratis de Render)
+        run: curl -s --max-time 90 --retry 3 --retry-delay 10 "${{ secrets.API_URL }}/api/health" || true
+
+      - name: Enviar recordatorio
+        run: |
+          curl -fsS --max-time 60 --retry 2 --retry-delay 10 -X POST \
+            -H "x-reminder-secret: ${{ secrets.REMINDER_SECRET }}" \
+            "${{ secrets.API_URL }}/api/reminders/run"

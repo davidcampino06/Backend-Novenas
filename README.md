@@ -88,10 +88,25 @@ Todas las rutas empiezan por `/api`. Las marcadas con 🔒 requieren `Authorizat
 | GET | `/fees` | 🔒 Valor de la cuota y quién pagó |
 | PATCH | `/fees` | 👑 Cambiar el valor de la cuota |
 | PUT | `/fees/payments/:userId` | 👑 Marcar o desmarcar un pago |
+| GET | `/attendance/medals` | 🔒 Noches asistidas por integrante (medallas) |
+| GET | `/push/public-key` | Clave pública para notificaciones |
+| POST | `/push/subscribe` · `/push/unsubscribe` | 🔒 Activar/desactivar notificaciones en un dispositivo |
+| POST | `/push/test` | 🔒 Notificación de prueba |
+| POST | `/push/broadcast` | 👑 Aviso a toda la familia |
+| POST | `/reminders/run` | Recordatorio diario (lo llama GitHub Actions con `x-reminder-secret`) |
 | GET | `/bingos` | 🔒 Bingos del año, total y meta |
 | PUT | `/bingos/goal` | 👑 Cambiar la meta de ahorro |
 | POST | `/bingos` | 👑 Registrar bingo |
 | DELETE | `/bingos/:id` | 👑 Eliminar bingo |
+
+## Recordatorios automáticos
+
+Las notificaciones push llegan al celular de quienes las activen en la app (en iPhone, con la app instalada en la pantalla de inicio).
+
+1. Genera las claves: `npx web-push generate-vapid-keys`
+2. En Render agrega `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:tu-correo`) y `REMINDER_SECRET` (texto aleatorio de 16+ caracteres).
+3. En GitHub → *Settings → Secrets and variables → Actions* agrega `API_URL` (URL de Render) y `REMINDER_SECRET` (el mismo).
+4. El workflow `.github/workflows/recordatorios.yml` envía el aviso del 15 al 24 de diciembre a las 5:00 p. m. (hora de Colombia). También se puede lanzar a mano desde la pestaña *Actions*.
 
 ## Seguridad
 

@@ -11,6 +11,12 @@ const envSchema = z.object({
   FRONTEND_URL: z.string().default('http://localhost:5173'),
   NOVENA_TIMEZONE: z.string().default('America/Bogota'),
   DEFAULT_FEE_AMOUNT: z.coerce.number().int().positive().default(40000),
+  // Notificaciones push (opcionales): genera las claves con `npx web-push generate-vapid-keys`
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().default('mailto:novena@example.com'),
+  // Clave que usa el recordatorio automático (GitHub Actions) para llamar a /api/reminders/run
+  REMINDER_SECRET: z.string().min(16, 'REMINDER_SECRET debe tener al menos 16 caracteres').optional(),
   DEFAULT_BINGO_GOAL: z.coerce.number().int().positive().default(600000),
 })
 
