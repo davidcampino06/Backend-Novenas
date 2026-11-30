@@ -100,7 +100,7 @@ Todas las rutas empiezan por `/api`. Las marcadas con 🔒 requieren `Authorizat
 
 1. **Base de datos – [Neon](https://neon.tech):** crea un proyecto y copia la *connection string* (termina en `?sslmode=require`).
 2. **API – [Render](https://render.com):** *New → Web Service* desde este repositorio.
-   - Build command: `npm ci && npm run build`
+   - Build command: `npm ci --include=dev && npm run build`
    - Start command: `npm run db:migrate:prod && npm start`
    - Variables de entorno: `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`, `ADMIN_INVITE_CODE`, `FRONTEND_URL` (la URL de Vercel).
 3. Comprueba `https://<tu-servicio>.onrender.com/api/health`.
