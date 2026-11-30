@@ -1,7 +1,7 @@
-import { and, eq } from 'drizzle-orm'
+import { and, count, eq } from 'drizzle-orm'
 import { db } from '../../db/index.js'
-import { type AttendanceStatus, attendances } from '../../db/schema.js'
-import { getMeeting } from '../meetings/meetings.service.js'
+import { type AttendanceStatus, attendances, meetings, users } from '../../db/schema.js'
+import { ensureMeetings, getMeeting } from '../meetings/meetings.service.js'
 
 export async function getMyStatus(year: number, day: number, userId: string): Promise<AttendanceStatus> {
   const meeting = await getMeeting(year, day)
@@ -24,4 +24,21 @@ export async function listForDay(year: number, day: number) {
     .select({ userId: attendances.userId, status: attendances.status, updatedAt: attendances.updatedAt })
     .from(attendances)
     .where(eq(attendances.meetingId, meeting.id))
+}
+
+/** Cuántas personas (activas) confirmaron o rechazaron cada día. Visible para todos. */
+export async function summary(year: number) {
+  await ensureMeetings(year)
+  const rows = await db
+    .select({ day: meetings.day, status: attendances.status, total: count() })
+    .from(attendances)
+    .innerJoin(meetings, eq(attendances.meetingId, meetings.id))
+    .innerJoin(users, eq(attendances.userId, users.id))
+    .where(and(eq(meetings.year, year), eq(users.active, true)))
+    .groupBy(meetings.day, attendances.status)
+  return Array.from({ length: 9 }, (_, index) => {
+    const day = index + 1
+    const of = (status: AttendanceStatus) => rows.find((row) => row.day === day && row.status === status)?.total ?? 0
+    return { day, attending: of('attending'), notAttending: of('not_attending') }
+  })
 }

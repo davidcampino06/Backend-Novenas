@@ -29,11 +29,11 @@ scripts/import-json.ts     # Importa los datos del borrador anterior (JSON)
 
 | Tabla | Para qué sirve |
 |---|---|
-| `users` | Integrantes (teléfono único, contraseña con bcrypt, rol `admin` o `participant`) |
+| `users` | Integrantes (teléfono único, contraseña con bcrypt, rol `admin` o `participant`, avatar) |
 | `meetings` | Los 9 encuentros de cada año (fecha, hora, lugar, responsable, notas) |
 | `attendances` | Respuesta de cada integrante para cada encuentro |
 | `fee_settings` / `fee_payments` | Valor de la cuota por año y quién ya pagó |
-| `bingos` | Dinero recaudado en cada bingo |
+| `bingos` / `bingo_settings` | Dinero recaudado en cada bingo y meta de ahorro por año |
 
 ## Correr en local
 
@@ -78,14 +78,18 @@ Todas las rutas empiezan por `/api`. Las marcadas con 🔒 requieren `Authorizat
 | GET | `/auth/me` | 🔒 Usuario actual |
 | GET | `/users` | 🔒 Integrantes (los teléfonos solo los ven los admins) |
 | PATCH | `/users/:id` | 👑 Activar/desactivar o cambiar rol |
+| DELETE | `/users/:id` | 👑 Eliminar un integrante |
+| PUT | `/users/me/avatar` | 🔒 Guardar mi avatar |
 | GET | `/meetings` | 🔒 Los 9 encuentros del año |
 | PATCH | `/meetings/:day` | 👑 Editar hora, lugar, responsable y notas |
 | GET / PATCH | `/attendance/:day/me` | 🔒 Mi asistencia a un día |
+| GET | `/attendance/summary` | 🔒 Cuántos confirmaron cada día |
 | GET | `/attendance/:day` | 👑 Asistencia de todos para un día |
 | GET | `/fees` | 🔒 Valor de la cuota y quién pagó |
 | PATCH | `/fees` | 👑 Cambiar el valor de la cuota |
 | PUT | `/fees/payments/:userId` | 👑 Marcar o desmarcar un pago |
-| GET | `/bingos` | 🔒 Bingos del año y total |
+| GET | `/bingos` | 🔒 Bingos del año, total y meta |
+| PUT | `/bingos/goal` | 👑 Cambiar la meta de ahorro |
 | POST | `/bingos` | 👑 Registrar bingo |
 | DELETE | `/bingos/:id` | 👑 Eliminar bingo |
 

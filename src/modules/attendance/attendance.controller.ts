@@ -22,3 +22,7 @@ export async function listDay(req: Request, res: Response) {
   const { day } = validate(dayParam, req.params)
   res.json({ attendance: await attendanceService.listForDay(currentNovenaYear(), day) })
 }
+
+export async function summary(_req: Request, res: Response) {
+  res.json({ summary: await attendanceService.summary(currentNovenaYear()) })
+}

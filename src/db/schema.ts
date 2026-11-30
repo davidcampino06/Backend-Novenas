@@ -1,5 +1,8 @@
 import { relations } from 'drizzle-orm'
-import { boolean, date, index, integer, pgEnum, pgTable, primaryKey, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core'
+import { boolean, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core'
+
+export const AVATAR_STYLES = ['adventurer', 'avataaars', 'lorelei', 'fun-emoji', 'notionists', 'big-smile'] as const
+export type Avatar = { style: (typeof AVATAR_STYLES)[number]; seed: string; bg: string; hat: boolean }
 
 export const roleEnum = pgEnum('role', ['admin', 'participant'])
 export const attendanceStatusEnum = pgEnum('attendance_status', ['attending', 'not_attending', 'pending'])
@@ -16,6 +19,8 @@ export const users = pgTable('users', {
   passwordHash: varchar('password_hash', { length: 100 }).notNull(),
   role: roleEnum('role').notNull().default('participant'),
   active: boolean('active').notNull().default(true),
+  /** Avatar personalizado (estilo de DiceBear, semilla, color de fondo y gorro navideño). */
+  avatar: jsonb('avatar').$type<Avatar>(),
   ...timestamps,
 })
 
@@ -64,6 +69,13 @@ export const feePayments = pgTable(
   },
   (table) => [primaryKey({ columns: [table.year, table.userId] })],
 )
+
+/** Meta de ahorro de los bingos por año. */
+export const bingoSettings = pgTable('bingo_settings', {
+  year: integer('year').primaryKey(),
+  goal: integer('goal').notNull(),
+  ...timestamps,
+})
 
 export const bingos = pgTable(
   'bingos',

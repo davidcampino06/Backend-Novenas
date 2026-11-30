@@ -7,9 +7,9 @@ const phone = z
   .refine((value) => value.length >= 7 && value.length <= 15, 'Ingresa un teléfono válido.')
 
 export const registerSchema = z.object({
-  name: z.string({ error: 'El nombre es obligatorio.' }).trim().min(2, 'El nombre es obligatorio.').max(80, 'El nombre es muy largo.'),
+  name: z.string({ error: 'El nombre es obligatorio.' }).trim().min(2, 'El nombre es obligatorio.').max(40, 'El nombre puede tener máximo 40 caracteres.'),
   phone,
-  password: z.string({ error: 'La contraseña es obligatoria.' }).min(6, 'La contraseña debe tener mínimo 6 caracteres.').max(72, 'La contraseña es muy larga.'),
+  password: z.string({ error: 'La contraseña es obligatoria.' }).min(6, 'La contraseña debe tener mínimo 6 caracteres.').max(15, 'La contraseña puede tener máximo 15 caracteres.'),
   adminCode: z.string().trim().optional().default(''),
 })
 

@@ -7,6 +7,7 @@ export function toPublicUser(user: User, options: { includePhone: boolean } = { 
     name: user.name,
     role: user.role,
     active: user.active,
+    avatar: user.avatar ?? null,
     ...(options.includePhone ? { phone: user.phone } : {}),
   }
 }

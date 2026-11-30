@@ -11,6 +11,9 @@ const createBingoSchema = z.object({
   notes: z.string().trim().max(300, 'Las observaciones son muy largas.').optional().default(''),
 })
 const idParam = z.object({ id: z.uuid('Bingo no válido.') })
+const goalSchema = z.object({
+  goal: z.coerce.number({ error: 'La meta debe ser un número.' }).int('La meta debe ser un número entero.').positive('La meta debe ser mayor que cero.').max(1_000_000_000, 'La meta es demasiado alta.'),
+})
 
 export async function list(_req: Request, res: Response) {
   res.json(await bingosService.listBingos(currentNovenaYear()))
@@ -30,4 +33,9 @@ export async function remove(req: Request, res: Response) {
   await bingosService.deleteBingo(year, id)
   const { total } = await bingosService.listBingos(year)
   res.json({ total })
+}
+
+export async function updateGoal(req: Request, res: Response) {
+  const { goal } = validate(goalSchema, req.body)
+  res.json({ goal: await bingosService.setGoal(currentNovenaYear(), goal) })
 }

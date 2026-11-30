@@ -11,6 +11,7 @@ const envSchema = z.object({
   FRONTEND_URL: z.string().default('http://localhost:5173'),
   NOVENA_TIMEZONE: z.string().default('America/Bogota'),
   DEFAULT_FEE_AMOUNT: z.coerce.number().int().positive().default(40000),
+  DEFAULT_BINGO_GOAL: z.coerce.number().int().positive().default(600000),
 })
 
 const parsed = envSchema.safeParse(process.env)

@@ -6,4 +6,6 @@ export const usersRouter = Router()
 
 usersRouter.use(requireAuth)
 usersRouter.get('/', controller.list)
+usersRouter.put('/me/avatar', controller.updateMyAvatar)
 usersRouter.patch('/:id', requireAdmin, controller.update)
+usersRouter.delete('/:id', requireAdmin, controller.remove)

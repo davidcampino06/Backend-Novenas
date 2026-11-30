@@ -1,6 +1,6 @@
 import { asc, eq } from 'drizzle-orm'
 import { db } from '../../db/index.js'
-import { type Role, type User, users } from '../../db/schema.js'
+import { type Avatar, type Role, type User, users } from '../../db/schema.js'
 import { badRequest, forbidden, notFound } from '../../utils/http-error.js'
 import { MAX_ADMINS, countAdmins } from '../auth/auth.service.js'
 import { toPublicUser } from './users.mapper.js'
@@ -28,5 +28,19 @@ export async function updateUser(viewer: User, userId: string, changes: { active
   }
 
   const [updated] = await db.update(users).set(changes).where(eq(users.id, userId)).returning()
+  return toPublicUser(updated!)
+}
+
+/** Elimina un integrante y, en cascada, sus asistencias y pagos. Los bingos que registró se conservan. */
+export async function deleteUser(viewer: User, userId: string) {
+  if (userId === viewer.id) throw badRequest('No puedes eliminar tu propia cuenta.')
+  const user = await db.query.users.findFirst({ where: eq(users.id, userId) })
+  if (!user) throw notFound('Integrante no encontrado.')
+  if (user.role === 'admin' && (await countAdmins()) <= 1) throw badRequest('Debe quedar al menos un administrador.')
+  await db.delete(users).where(eq(users.id, userId))
+}
+
+export async function updateAvatar(userId: string, avatar: Avatar | null) {
+  const [updated] = await db.update(users).set({ avatar }).where(eq(users.id, userId)).returning()
   return toPublicUser(updated!)
 }
