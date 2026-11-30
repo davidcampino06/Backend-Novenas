@@ -1,0 +1,32 @@
+import { asc, eq } from 'drizzle-orm'
+import { db } from '../../db/index.js'
+import { type Role, type User, users } from '../../db/schema.js'
+import { badRequest, forbidden, notFound } from '../../utils/http-error.js'
+import { MAX_ADMINS, countAdmins } from '../auth/auth.service.js'
+import { toPublicUser } from './users.mapper.js'
+
+/** Los admins ven a todos (con teléfono); los participantes solo ven nombres de integrantes activos. */
+export async function listUsers(viewer: User) {
+  const isAdmin = viewer.role === 'admin'
+  const rows = await db.query.users.findMany({
+    where: isAdmin ? undefined : eq(users.active, true),
+    orderBy: [asc(users.createdAt)],
+  })
+  return rows.map((user) => toPublicUser(user, { includePhone: isAdmin }))
+}
+
+export async function updateUser(viewer: User, userId: string, changes: { active?: boolean; role?: Role }) {
+  const user = await db.query.users.findFirst({ where: eq(users.id, userId) })
+  if (!user) throw notFound('Integrante no encontrado.')
+
+  if (user.id === viewer.id && changes.active === false) throw badRequest('No puedes desactivar tu propia cuenta.')
+
+  if (changes.role && changes.role !== user.role) {
+    const admins = await countAdmins()
+    if (changes.role === 'admin' && admins >= MAX_ADMINS) throw forbidden('Solo puede haber dos administradores.')
+    if (changes.role === 'participant' && admins <= 1) throw badRequest('Debe quedar al menos un administrador.')
+  }
+
+  const [updated] = await db.update(users).set(changes).where(eq(users.id, userId)).returning()
+  return toPublicUser(updated!)
+}
