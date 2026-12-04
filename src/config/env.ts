@@ -5,7 +5,7 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3001),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL es obligatoria'),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET debe tener al menos 32 caracteres'),
-  JWT_EXPIRES_IN: z.string().default('7d'),
+  JWT_EXPIRES_IN: z.string().default('60d'),
   ADMIN_INVITE_CODE: z.string().min(8, 'ADMIN_INVITE_CODE debe tener al menos 8 caracteres'),
   // Uno o varios orígenes separados por coma, p. ej. "http://localhost:5173,https://novena.vercel.app"
   FRONTEND_URL: z.string().default('http://localhost:5173'),

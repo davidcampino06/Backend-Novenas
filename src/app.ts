@@ -6,6 +6,7 @@ import { env } from './config/env.js'
 import { db } from './db/index.js'
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js'
 import { attendanceRouter } from './modules/attendance/attendance.routes.js'
+import { backupRouter } from './modules/backup/backup.routes.js'
 import { authRouter } from './modules/auth/auth.routes.js'
 import { bingosRouter } from './modules/bingos/bingos.routes.js'
 import { feesRouter } from './modules/fees/fees.routes.js'
@@ -30,8 +31,14 @@ export function createApp() {
   )
   app.use(express.json({ limit: '50kb' }))
 
+  // Revisión de salud: además de responder, confirma que la base de datos tiene integrantes.
+  // Si está vacía (p. ej. DATABASE_URL apunta a otra base), responde 503 para que el monitor avise.
   app.get('/api/health', async (_req, res) => {
-    await db.execute(sql`select 1`)
+    const result = await db.execute<{ hay: boolean }>(sql`select exists(select 1 from users) as hay`)
+    if (!result.rows[0]?.hay) {
+      res.status(503).json({ status: 'error', message: 'La base de datos no tiene integrantes.' })
+      return
+    }
     res.json({ status: 'ok' })
   })
 
@@ -43,6 +50,7 @@ export function createApp() {
   app.use('/api/bingos', bingosRouter)
   app.use('/api/push', pushRouter)
   app.use('/api/reminders', remindersRouter)
+  app.use('/api/backup', backupRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

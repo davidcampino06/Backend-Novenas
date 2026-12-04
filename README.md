@@ -129,3 +129,19 @@ Las notificaciones push llegan al celular de quienes las activen en la app (en i
 ## Autor
 
 David Esteban Campiño Igua · [@davidcampino06](https://github.com/davidcampino06)
+
+## Respaldo y restauración
+
+- Un administrador descarga el respaldo desde **Familia → Descargar respaldo** (archivo JSON con todos los datos; guárdalo en privado).
+- Para restaurarlo en una base de datos (nueva o existente), con su `DATABASE_URL` en `.env`:
+
+```bash
+npm run db:migrate
+npm run db:restore -- "ruta/novena-respaldo-AAAA-MM-DD.json"
+```
+
+Solo agrega lo que falta; no borra ni sobrescribe, así que se puede ejecutar varias veces.
+
+## Salud del servicio
+
+`GET /api/health` responde `200` si la API y la base de datos funcionan y hay integrantes registrados, y `503` si la base de datos está vacía (señal de que `DATABASE_URL` apunta a otra base). Úsalo como *Health Check Path* en Render y en el monitor de disponibilidad.
