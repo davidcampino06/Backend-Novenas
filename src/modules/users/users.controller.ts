@@ -41,3 +41,8 @@ export async function updateMyAvatar(req: Request, res: Response) {
   const avatar = validate(avatarSchema, req.body?.avatar ?? null)
   res.json({ user: await usersService.updateAvatar(req.user!.id, avatar) })
 }
+
+export async function resetPassword(req: Request, res: Response) {
+  const { id } = validate(idParam, req.params)
+  res.json(await usersService.resetPassword(req.user!, id))
+}

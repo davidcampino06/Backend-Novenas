@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express'
 import { validate } from '../../utils/validate.js'
 import { toPublicUser } from '../users/users.mapper.js'
-import { loginSchema, registerSchema } from './auth.schemas.js'
+import { changePasswordSchema, loginSchema, registerSchema } from './auth.schemas.js'
 import * as authService from './auth.service.js'
 
 export async function register(req: Request, res: Response) {
@@ -16,4 +16,10 @@ export async function login(req: Request, res: Response) {
 
 export function me(req: Request, res: Response) {
   res.json({ user: toPublicUser(req.user!) })
+}
+
+export async function changePassword(req: Request, res: Response) {
+  const input = validate(changePasswordSchema, req.body)
+  await authService.changePassword(req.user!.id, input.currentPassword, input.newPassword)
+  res.status(204).end()
 }

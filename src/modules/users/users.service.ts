@@ -1,8 +1,9 @@
+import bcrypt from 'bcryptjs'
 import { asc, eq } from 'drizzle-orm'
 import { db } from '../../db/index.js'
 import { type Avatar, type Role, type User, users } from '../../db/schema.js'
 import { badRequest, forbidden, notFound } from '../../utils/http-error.js'
-import { MAX_ADMINS, countAdmins } from '../auth/auth.service.js'
+import { MAX_ADMINS, countAdmins, temporaryPassword } from '../auth/auth.service.js'
 import { toPublicUser } from './users.mapper.js'
 
 /** Los admins ven a todos (con teléfono); los participantes solo ven nombres de integrantes activos. */
@@ -43,4 +44,14 @@ export async function deleteUser(viewer: User, userId: string) {
 export async function updateAvatar(userId: string, avatar: Avatar | null) {
   const [updated] = await db.update(users).set({ avatar }).where(eq(users.id, userId)).returning()
   return toPublicUser(updated!)
+}
+
+/** Un admin genera una contraseña temporal para alguien que no puede entrar (y de paso lo reactiva). */
+export async function resetPassword(viewer: User, userId: string) {
+  const user = await db.query.users.findFirst({ where: eq(users.id, userId) })
+  if (!user) throw notFound('Integrante no encontrado.')
+  const password = temporaryPassword()
+  await db.update(users).set({ passwordHash: await bcrypt.hash(password, 10), active: true }).where(eq(users.id, userId))
+  console.info(`[usuarios] ${viewer.name} restableció la contraseña de ${user.name}`)
+  return { password, user: toPublicUser({ ...user, active: true }, { includePhone: true }) }
 }
