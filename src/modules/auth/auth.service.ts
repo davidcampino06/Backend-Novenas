@@ -67,11 +67,11 @@ export async function login(input: LoginInput) {
     (input.phone.length === 10 ? await db.query.users.findFirst({ where: eq(users.phone, `57${input.phone}`) }) : undefined)
   if (!user) {
     logFailedLogin('el número no está registrado', input.phone)
-    throw unauthorized('Teléfono o contraseña incorrectos.')
+    throw unauthorized(`No hay ninguna cuenta con el número ${input.phone}. Revisa que esté bien escrito o regístrate.`)
   }
   if (!(await passwordMatches(input.password, user.passwordHash))) {
     logFailedLogin('contraseña incorrecta', input.phone)
-    throw unauthorized('Teléfono o contraseña incorrectos.')
+    throw unauthorized('La contraseña no es correcta. Toca el ojito para revisar lo que escribiste.')
   }
   if (!user.active) {
     logFailedLogin('cuenta desactivada', input.phone)
