@@ -61,7 +61,10 @@ function logFailedLogin(reason: string, phone: string) {
 }
 
 export async function login(input: LoginInput) {
-  const user = await db.query.users.findFirst({ where: eq(users.phone, input.phone) })
+  // Por si algún número quedó guardado con el indicativo 57 antes de normalizarlo.
+  const user =
+    (await db.query.users.findFirst({ where: eq(users.phone, input.phone) })) ??
+    (input.phone.length === 10 ? await db.query.users.findFirst({ where: eq(users.phone, `57${input.phone}`) }) : undefined)
   if (!user) {
     logFailedLogin('el número no está registrado', input.phone)
     throw unauthorized('Teléfono o contraseña incorrectos.')
