@@ -13,6 +13,7 @@ import { feesRouter } from './modules/fees/fees.routes.js'
 import { meetingsRouter } from './modules/meetings/meetings.routes.js'
 import { pushRouter, remindersRouter } from './modules/push/push.routes.js'
 import { usersRouter } from './modules/users/users.routes.js'
+import { dataVersion, syncRouter } from './modules/sync/data-version.js'
 
 export function createApp() {
   const app = express()
@@ -27,9 +28,12 @@ export function createApp() {
         if (!origin || env.allowedOrigins.includes(origin)) return callback(null, true)
         callback(null, false)
       },
+      // Para que la app pueda leer la versión de los datos en cada respuesta.
+      exposedHeaders: ['X-Data-Version'],
     }),
   )
   app.use(express.json({ limit: '50kb' }))
+  app.use(dataVersion)
 
   // Revisión de salud: además de responder, confirma que la base de datos tiene integrantes.
   // Si está vacía (p. ej. DATABASE_URL apunta a otra base), responde 503 para que el monitor avise.
@@ -51,6 +55,7 @@ export function createApp() {
   app.use('/api/push', pushRouter)
   app.use('/api/reminders', remindersRouter)
   app.use('/api/backup', backupRouter)
+  app.use('/api/sync', syncRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)
